@@ -406,6 +406,7 @@
                 <button class="btn btn-primary" onclick="addRow()">➕ Add Row</button>
                 <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear All</button>
                 <button class="btn btn-secondary" onclick="downloadCSV()">📥 Download CSV</button>
+                <button class="btn btn-secondary" onclick="downloadTXT()">📄 Download TXT</button>
             </div>
 
             <div class="table-wrapper">
@@ -611,6 +612,48 @@
             link.href = 'data:text/csv,' + encodeURI(csv);
             link.download = `copypaste_${currentSession}.csv`;
             link.click();
+        }
+
+        function downloadTXT() {
+            if (Object.keys(tableData).length === 0) {
+                showNotification('❌ No data', 'error');
+                return;
+            }
+
+            const rows = Object.keys(tableData);
+            let maxCols = 0;
+            rows.forEach(r => {
+                const colCount = Object.keys(tableData[r]).length;
+                if (colCount > maxCols) maxCols = colCount;
+            });
+
+            const colWidths = Array(maxCols).fill(20);
+            const separator = '+' + colWidths.map(w => '-'.repeat(w)).join('+') + '+';
+
+            let txt = `CopyPaste Data - Session: ${currentSession}\n`;
+            txt += `Downloaded: ${new Date().toLocaleString()}\n\n`;
+            txt += separator + '\n';
+
+            const headerRow = ['Row'] + Array.from({length: maxCols}, (_, i) => `Field ${i + 1}`);
+            txt += '| ' + headerRow.map((h, i) => h.padEnd(colWidths[i === 0 ? i : i - 1] || 20)).join(' | ') + ' |\n';
+            txt += separator + '\n';
+
+            rows.forEach((rId, rowIndex) => {
+                const rowData = ['Row ' + (rowIndex + 1)];
+                for (let i = 0; i < maxCols; i++) {
+                    const val = tableData[rId][`col_${i}`] || '';
+                    rowData.push(val);
+                }
+                txt += '| ' + rowData.map((val, i) => String(val).padEnd(colWidths[i === 0 ? i : i - 1] || 20)).join(' | ') + ' |\n';
+            });
+
+            txt += separator + '\n';
+
+            const link = document.createElement('a');
+            link.href = 'data:text/plain,' + encodeURIComponent(txt);
+            link.download = `copypaste_${currentSession}.txt`;
+            link.click();
+            showNotification('✅ TXT Downloaded!');
         }
 
         function saveSession() {
