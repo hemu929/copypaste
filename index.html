@@ -577,9 +577,11 @@
         function clearAll() {
             if (confirm('Delete all data?')) {
                 tableData = {};
+                const rowId = 'row_' + Date.now();
+                tableData[rowId] = { 'col_0': '', 'col_1': '' };
                 renderTable();
                 saveSession();
-                showNotification('✅ Cleared!');
+                showNotification('✅ Cleared! Reset to default.');
             }
         }
 
@@ -627,32 +629,36 @@
                 if (colCount > maxCols) maxCols = colCount;
             });
 
-            const colWidths = Array(maxCols).fill(20);
-            const separator = '+' + colWidths.map(w => '-'.repeat(w)).join('+') + '+';
-
             let txt = `CopyPaste Data - Session: ${currentSession}\n`;
-            txt += `Downloaded: ${new Date().toLocaleString()}\n\n`;
-            txt += separator + '\n';
+            txt += `Downloaded: ${new Date().toLocaleString()}\n`;
+            txt += '='.repeat(80) + '\n\n';
 
-            const headerRow = ['Row'] + Array.from({length: maxCols}, (_, i) => `Field ${i + 1}`);
-            txt += '| ' + headerRow.map((h, i) => h.padEnd(colWidths[i === 0 ? i : i - 1] || 20)).join(' | ') + ' |\n';
-            txt += separator + '\n';
+            txt += 'Row'.padEnd(12) + '| ';
+            for (let i = 0; i < maxCols; i++) {
+                txt += `Field ${i + 1}`.padEnd(20) + '| ';
+            }
+            txt += '\n' + '-'.repeat(80) + '\n';
 
             rows.forEach((rId, rowIndex) => {
-                const rowData = ['Row ' + (rowIndex + 1)];
+                txt += `Row ${rowIndex + 1}`.padEnd(12) + '| ';
                 for (let i = 0; i < maxCols; i++) {
                     const val = tableData[rId][`col_${i}`] || '';
-                    rowData.push(val);
+                    txt += String(val).padEnd(20) + '| ';
                 }
-                txt += '| ' + rowData.map((val, i) => String(val).padEnd(colWidths[i === 0 ? i : i - 1] || 20)).join(' | ') + ' |\n';
+                txt += '\n';
             });
 
-            txt += separator + '\n';
+            txt += '='.repeat(80) + '\n';
 
+            const blob = new Blob([txt], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.href = 'data:text/plain,' + encodeURIComponent(txt);
+            link.href = url;
             link.download = `copypaste_${currentSession}.txt`;
+            document.body.appendChild(link);
             link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
             showNotification('✅ TXT Downloaded!');
         }
 
