@@ -443,17 +443,17 @@
                 if (cnt > maxCols) maxCols = cnt;
             });
 
-            let header = '<th style="width: 40px;">Action</th>';
+            let header = '<th style="width: 80px;">Row</th>';
             for (let i = 0; i < maxCols; i++) {
                 header += `<th>Field ${i + 1}</th>`;
             }
-            header += '<th style="width: 80px;">Add</th>';
+            header += '<th style="width: 100px;">Actions</th>';
             document.getElementById('headerRow').innerHTML = header;
 
             let body = '';
-            rows.forEach(rId => {
+            rows.forEach((rId, rowIndex) => {
                 const colCount = Object.keys(tableData[rId]).length;
-                body += `<tr><td><button class="delete-row-btn btn-small" onclick="deleteRow('${rId}')">×</button></td>`;
+                body += `<tr><td style="font-weight: 600; color: #667eea;">Row ${rowIndex + 1}</td>`;
 
                 for (let i = 0; i < colCount; i++) {
                     const val = tableData[rId][`col_${i}`] || '';
@@ -471,9 +471,9 @@
                 }
 
                 const canAdd = colCount < MAX_COLUMNS;
-                body += `<td>
+                body += `<td style="display: flex; gap: 5px; align-items: center;">
                     <button class="add-col-btn" onclick="addColumn('${rId}')" ${canAdd ? '' : 'disabled'}>+ Col</button>
-                    <div class="column-count">${colCount}/6</div>
+                    <button class="delete-row-btn btn-small" onclick="deleteRow('${rId}')" style="padding: 6px 10px;">🗑️</button>
                 </td></tr>`;
             });
 
