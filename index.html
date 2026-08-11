@@ -233,17 +233,52 @@
             border: none;
             border-radius: 4px;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            transition: all 0.2s;
         }
 
         .add-col-btn:hover {
             background: #5568d3;
+            transform: scale(1.05);
         }
 
         .add-col-btn:disabled {
             background: #ccc;
             cursor: not-allowed;
+        }
+
+        .add-col-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .delete-row-btn {
+            padding: 6px 8px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            transition: all 0.2s;
+        }
+
+        .delete-row-btn:hover {
+            background: #ee5a52;
+            transform: scale(1.05);
+        }
+
+        .delete-row-btn svg {
+            width: 16px;
+            height: 16px;
         }
 
         .column-count {
@@ -472,8 +507,8 @@
 
                 const canAdd = colCount < MAX_COLUMNS;
                 body += `<td style="display: flex; gap: 5px; align-items: center;">
-                    <button class="add-col-btn" onclick="addColumn('${rId}')" ${canAdd ? '' : 'disabled'}>+ Col</button>
-                    <button class="delete-row-btn btn-small" onclick="deleteRow('${rId}')" style="padding: 6px 10px;">🗑️</button>
+                    <button class="add-col-btn" onclick="addColumn('${rId}')" ${canAdd ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+                    <button class="delete-row-btn" onclick="deleteRow('${rId}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
                 </td></tr>`;
             });
 
