@@ -295,6 +295,67 @@
             font-size: 13px;
             border-top: 1px solid #e0e0e0;
         }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            table {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody {
+                display: block;
+            }
+
+            tr {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #e0e0e0;
+                border-radius: 6px;
+                background: white;
+            }
+
+            td {
+                display: block;
+                padding: 12px;
+                border: none;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            td:last-child {
+                border: none;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #667eea;
+                display: block;
+                margin-bottom: 8px;
+                font-size: 12px;
+            }
+
+            .input-cell {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .input-cell input {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -330,7 +391,7 @@
         </div>
 
         <div class="footer">
-            💾 Data stored locally for 24 hours | 🚀 Fast & Simple
+            🎉 ALL THE BEST 🎉
         </div>
     </div>
 
@@ -448,8 +509,16 @@
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            btn.textContent = '✓';
-            setTimeout(() => btn.textContent = '📋', 2000);
+
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '✓';
+            btn.style.background = '#51cf66';
+
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = '#888888';
+            }, 2000);
+
             showNotification('✅ Copied!');
         }
 
