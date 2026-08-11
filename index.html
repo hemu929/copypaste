@@ -405,6 +405,19 @@
         }
 
         function newSession() {
+            // Check if session already exists in sessionStorage
+            const existingSession = sessionStorage.getItem('currentSession');
+            if (existingSession) {
+                currentSession = existingSession;
+                const saved = localStorage.getItem('session_' + currentSession);
+                if (saved) {
+                    tableData = JSON.parse(saved);
+                    renderTable();
+                    return;
+                }
+            }
+
+            // No existing session, create new one
             currentSession = generateSessionCode();
             tableData = {};
             const rowId = 'row_' + Date.now();
@@ -537,10 +550,25 @@
                 return;
             }
             const rows = Object.keys(tableData);
-            let csv = 'Field 1,Field 2\n';
+
+            let maxCols = 0;
             rows.forEach(r => {
-                csv += `${tableData[r]['col_0']},${tableData[r]['col_1']}\n`;
+                const colCount = Object.keys(tableData[r]).length;
+                if (colCount > maxCols) maxCols = colCount;
             });
+
+            let csv = '';
+            for (let i = 0; i < maxCols; i++) {
+                csv += `Field ${i + 1}${i < maxCols - 1 ? ',' : '\n'}`;
+            }
+
+            rows.forEach(r => {
+                for (let i = 0; i < maxCols; i++) {
+                    const val = tableData[r][`col_${i}`] || '';
+                    csv += `"${val.replace(/"/g, '""')}"${i < maxCols - 1 ? ',' : '\n'}`;
+                }
+            });
+
             const link = document.createElement('a');
             link.href = 'data:text/csv,' + encodeURI(csv);
             link.download = `copypaste_${currentSession}.csv`;
